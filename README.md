@@ -82,7 +82,7 @@ bridge/      snapix-listen.mjs, snapix-reply.mjs (Node, без зависимо�
 Stop-Process -Name Snapix -ErrorAction SilentlyContinue
 Set-ItemProperty "HKCU:\Control Panel\Keyboard" PrintScreenKeyForSnippingEnabled 1 -Type DWord   # PrtSc → «Ножницы»
 Remove-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run" Snapix -ErrorAction SilentlyContinue
-Remove-Item -Recurse -Force "$env:APPDATA\Snapix", "$env:LOCALAPPDATA\Snapix", "D:\snapix"
+Remove-Item -Recurse -Force "$env:APPDATA\Snapix", "$env:LOCALAPPDATA\Snapix", "<папка с Snapix>"
 ```
 
 Сохранённые скрины в выбранной вами папке не трогаются. .NET SDK, если больше не нужен:
