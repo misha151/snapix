@@ -346,12 +346,12 @@ internal sealed class OverlayForm : Form
                     _drawing.Draw(g, _shot.Image);
                 g.Restore(state);
             }
-            // пока тянут — только светлая область и размер, обводка появляется у готового выделения
+            // обводка видна и пока тянут — так точнее видна граница; ручки — только у готового выделения
             var ring = (int)(12 * ScaleAt(Center(_sel)));
             var outer = Rectangle.Inflate(_sel, ring, ring);
             var hollow = Rectangle.Inflate(_sel, -ring, -ring);
             if ((clip.IntersectsWith(outer) && !hollow.Contains(clip)) || clip.IntersectsWith(LabelZone(_sel)))
-                DrawFrame(g, _sel, border: _mode != Mode.Creating, handles: _mode != Mode.Creating && _tool == ToolKind.None);
+                DrawFrame(g, _sel, border: true, handles: _mode != Mode.Creating && _tool == ToolKind.None);
         }
 
         if (_mode == Mode.Idle && clip.IntersectsWith(HintRect()))
