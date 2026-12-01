@@ -15,7 +15,8 @@ internal sealed class Settings
     public bool TakeOverPrintScreen { get; set; } = true;
     public bool TakeOverWinShiftS { get; set; } = true;
     public bool ShowMagnifier { get; set; }
-    public bool Autostart { get; set; }
+    /// <summary>Запуск вместе с Windows; по умолчанию включён, выключается галкой в настройках.</summary>
+    public bool Autostart { get; set; } = true;
     public string LastColor { get; set; } = "#FF4D4F";
     public int LastWidth { get; set; } = 1;
 }
@@ -32,26 +33,37 @@ internal static class SettingsStore
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Snapix");
 
     private static string FilePath => Path.Combine(Folder, "settings.json");
+    private static string BackupPath => FilePath + ".bak";
 
-    public static Settings Load()
+    /// <summary>Битый основной файл (например, нули после выключения ПК) — берём прошлую копию.</summary>
+    public static Settings Load() => TryLoad(FilePath) ?? TryLoad(BackupPath) ?? new Settings();
+
+    private static Settings? TryLoad(string path)
     {
         try
         {
-            if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath), Json) ?? new Settings();
+            if (File.Exists(path))
+                return JsonSerializer.Deserialize<Settings>(File.ReadAllText(path), Json);
         }
         catch
         {
-            // битый файл — начинаем с настроек по умолчанию
+            // битый файл — пробуем следующий
         }
-        return new Settings();
+        return null;
     }
 
     public static void Save(Settings settings)
     {
         Directory.CreateDirectory(Folder);
         var tmp = FilePath + ".tmp";
-        File.WriteAllText(tmp, JsonSerializer.Serialize(settings, Json));
+        // Сброс на диск до подмены: иначе при выключении ПК остаётся файл из нулей (2026-12-01).
+        using (var stream = new FileStream(tmp, FileMode.Create, FileAccess.Write))
+        {
+            JsonSerializer.Serialize(stream, settings, Json);
+            stream.Flush(flushToDisk: true);
+        }
+        if (TryLoad(FilePath) is not null)
+            File.Copy(FilePath, BackupPath, overwrite: true);
         File.Move(tmp, FilePath, overwrite: true);
     }
 }
